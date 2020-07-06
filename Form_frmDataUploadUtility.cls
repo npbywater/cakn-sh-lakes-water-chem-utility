@@ -66,7 +66,7 @@ Private Sub cmdUploadSourceToDestination_Click()
         GoTo ExitSub
     End If
     
-    'modSQL.InsertDataIntoDatabase strServerName, strDatabaseName, strSourceTableName, strDestTableName
+    modSQL.InsertDataIntoDatabase strServerName, strDatabaseName, strSourceTableName, strDestTableName
 
 ExitSub:
     DoCmd.Hourglass False
