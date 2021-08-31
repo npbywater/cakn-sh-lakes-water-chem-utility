@@ -86,7 +86,7 @@ Public Sub UpdateSampleNumber(strTableName As String)
     Dim db As DAO.Database
     Dim strSQL As String
     strSQL = "UPDATE [" & strTableName & "] " & _
-             "SET sample_number = IIf(IsNumeric(Right([sample_id],1)), Null, UCase(Right([sample_id],1)));"
+             "SET sample_number = IIf(IsNumeric(Right([sample_id],1)), 'A', UCase(Right([sample_id],1)));"
 
     Set db = Access.CurrentDb
     
@@ -177,6 +177,7 @@ Public Sub TransformDuplicates(strTableName As String, lTest As LabTest)
         If dict.Count <> 0 Then
             dict.Add "pond_name", rst.Fields("pond_name").Value
             dict.Add "sample_date", rst.Fields("sample_date").Value
+            dict.Add "sample_number", rst.Fields("sample_number").Value
             dict.Add "projcodenum", rst.Fields("projcodenum").Value
             dict.Add "projcode", rst.Fields("projcode").Value
             dict.Add "lab_num", rst.Fields("lab_num").Value
