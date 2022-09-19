@@ -47,21 +47,23 @@ Public Sub StringToArray(strColumns As String)
     For Each varLabColumnName In varColumns
         varLabColumnName = ReplaceNewline(varLabColumnName)
         varLabColumnName = ReplaceDoubleQuotes(varLabColumnName)
+        
 '        Debug.Print "varlabcolumnname: " & varLabColumnName
     
         If InStr(1, varLabColumnName, "date") = 1 Then
             Dim strNPSColumnName As String
-                ' Get previous nps name.
-                ' This works, since lab dates are to the right of the lab measurments.
-                strNPSColumnName = varArray(i - 1).NPSName
-                
-                If InStr(1, strNPSColumnName, "dup") = 1 Then
-                    strNPSColumnName = Right(strNPSColumnName, Len(strNPSColumnName) - 3) & "labdate2"
-                ElseIf InStr(1, strNPSColumnName, "tri") = 1 Then
-                    strNPSColumnName = Right(strNPSColumnName, Len(strNPSColumnName) - 3) & "labdate3"
-                Else
-                    strNPSColumnName = strNPSColumnName & "labdate"
-                End If
+            ' Get previous nps name.
+            ' This works, since lab dates are to the right of the lab measurments,
+            ' so i will never be less than 0.
+            strNPSColumnName = varArray(i - 1).NPSName
+            
+            If InStr(1, strNPSColumnName, "dup") = 1 Then
+                strNPSColumnName = Right(strNPSColumnName, Len(strNPSColumnName) - 3) & "labdate2"
+            ElseIf InStr(1, strNPSColumnName, "tri") = 1 Then
+                strNPSColumnName = Right(strNPSColumnName, Len(strNPSColumnName) - 3) & "labdate3"
+            Else
+                strNPSColumnName = strNPSColumnName & "labdate"
+            End If
             
             varArray(i).LabName = varLabColumnName
             varArray(i).NPSName = strNPSColumnName
@@ -137,7 +139,7 @@ Public Function LabNameToNPSName(varLabName As Variant) As String
     
     strSQL = "SELECT nps_name " & _
              "FROM sys_column_xref " & _
-             "WHERE lab_name = '" & varLabName & "'" & _
+             "WHERE Replace(lab_name,' ','') = '" & Replace(varLabName, " ", "") & "'" & _
              "  AND lab_name IS NOT NULL"
         
     Set db = Access.CurrentDb
