@@ -36,9 +36,9 @@ Public Sub CreateAdditionalFields(strTableName As String)
     Dim strSQL As String
     Dim db As DAO.Database
 '    Dim qry As DAO.QueryDef
-    
+
     Set db = Access.CurrentDb
-    
+
     strSQL = "ALTER TABLE [" & strTableName & "] " & _
             "ADD pond_name Text, " & _
             "sample_number Text, " & _
@@ -47,6 +47,7 @@ Public Sub CreateAdditionalFields(strTableName As String)
             "chem_method Text, " & _
             "utnnotes Text, " & _
             "tdnnotes Text, " & _
+            "tdpnotes Text, " & _
             "utpnotes Text, " & _
             "opnotes Text, " & _
             "phnotes Text, " & _
@@ -64,7 +65,7 @@ Public Sub CreateAdditionalFields(strTableName As String)
             "clnotes Text, " & _
             "docnotes Text, " & _
             "dup Text;"
-   
+
     db.Execute strSQL, dbFailOnError
 
 End Sub
@@ -73,11 +74,11 @@ End Sub
 Public Sub UpdatePondname(strTableName As String)
     Dim strSQL As String
     Dim db As DAO.Database
-    
+
     strSQL = "UPDATE [" & strTableName & "] SET pond_name = left(trim(sample_id),8);"
-    
+
     Set db = Access.CurrentDb
-    
+
     db.Execute strSQL, dbFailOnError
 End Sub
 
@@ -89,38 +90,53 @@ Public Sub UpdateSampleNumber(strTableName As String)
              "SET sample_number = IIf(IsNumeric(Right([sample_id],1)), 'A', UCase(Right([sample_id],1)));"
 
     Set db = Access.CurrentDb
-    
+
     db.Execute strSQL, dbFailOnError
 End Sub
 
 ' UpdateSampledate
-Public Sub UpdateSampledate(strTableName As String, strEventsTableName)
+Public Sub UpdateSampledate(strIntermediateTableName As String, strEventsTableName As String, optgSearchParameter As Access.OptionGroup, Optional strSampleDateColumnName As String)
     Dim db As DAO.Database
-    Dim rst As DAO.Recordset
-    Dim rst0 As DAO.Recordset
-    
+    Dim rstTarget As DAO.Recordset
+    Dim rstEvents As DAO.Recordset
+    Dim strSearch As String
+    Dim intSearchPrecedence As Integer
+    Const FIRST As Integer = 1
+    Const LAST As Integer = 2
+
     Set db = Access.CurrentDb
-    Set rst = db.OpenRecordset(strTableName)
-    Set rst0 = db.OpenRecordset(strEventsTableName)
-    
-    While Not rst.EOF
-        rst.Edit
-        While Not rst0.EOF
-            Dim strPName As String
-            Dim strPName0 As String
-            strPName = rst.Fields("pond_name").Value
-            strPName0 = rst0.Fields("pond_name").Value
-            
-            If strPName = strPName0 Then
-                rst.Fields("sample_date").Value = rst0.Fields("sample_date").Value
+    Set rstTarget = db.OpenRecordset(strIntermediateTableName)
+    Set rstEvents = db.OpenRecordset(strEventsTableName, dbOpenSnapshot)
+
+    intSearchPrecedence = optgSearchParameter.Value
+
+    While Not rstTarget.EOF
+
+        If Nz(strSampleDateColumnName, "") <> "" Then
+            If IsDate(rstTarget.Fields(strSampleDateColumnName).Value) Then
+                rstTarget.Edit
+                rstTarget.Fields("sample_date").Value = rstTarget.Fields(strSampleDateColumnName).Value
+                rstTarget.Update
             End If
-            rst0.MoveNext
-        Wend
-        rst.Update
-        rst0.MoveFirst
-        rst.MoveNext
+        Else
+            strSearch = "pond_name = " & "'" & rstTarget.Fields("pond_name").Value & "'"
+
+            If intSearchPrecedence = FIRST Then
+                rstEvents.FindFirst strSearch
+            ElseIf intSearchPrecedence = LAST Then
+                rstEvents.FindLast strSearch
+            End If
+
+            If Not rstEvents.NoMatch Then
+                rstTarget.Edit
+                rstTarget.Fields("sample_date").Value = rstEvents.Fields("sample_date").Value
+                rstTarget.Update
+            End If
+        End If
+
+        rstTarget.MoveNext
     Wend
-    
+
 End Sub
 
 ' TransformDuplicates
@@ -131,40 +147,40 @@ Public Sub TransformDuplicates(strTableName As String, lTest As LabTest)
     Dim strDupPrefix As String
     Dim colDictRecords As VBA.Collection
     Set colDictRecords = New VBA.Collection
-    
+
     Set db = Access.CurrentDb
     Set rst = db.OpenRecordset(strTableName)
-    
+
     If lTest = Duplicate Then
         strDupPrefix = DUP
     ElseIf lTest = TRIPLICATE Then
         strDupPrefix = TRI
     End If
-    
+
     While Not rst.EOF
         Dim fld As DAO.Field
         Dim dict As Scripting.Dictionary
         Set dict = New Scripting.Dictionary
-        
+
         For Each fld In rst.Fields
             If InStr(fld.Name, strDupPrefix) = 1 Then
                 Dim strFieldName As String
                 Dim strLabFieldName As String
 
                 strFieldName = fld.Name
-                
+
                 If strDupPrefix = DUP Then
                     strLabFieldName = Right(strFieldName, Len(strFieldName) - 3) & LABDATE2
                 ElseIf strDupPrefix = TRI Then
                     strLabFieldName = Right(strFieldName, Len(strFieldName) - 3) & LABDATE3
                 End If
-                
+
                 If strFieldName <> DUP Then
                     Dim varFieldValue As Variant
                     Dim varLabFieldValue As Variant
-                    
+
                     varFieldValue = rst.Fields(strFieldName).Value
-                    
+
                     If Not IsNull(varFieldValue) Then
                         varLabFieldValue = rst.Fields(strLabFieldName).Value
                         dict.Add strFieldName, varFieldValue
@@ -173,7 +189,7 @@ Public Sub TransformDuplicates(strTableName As String, lTest As LabTest)
                 End If
             End If
         Next
-        
+
         If dict.Count <> 0 Then
             dict.Add "pond_name", rst.Fields("pond_name").Value
             dict.Add "sample_date", rst.Fields("sample_date").Value
@@ -191,7 +207,7 @@ Public Sub TransformDuplicates(strTableName As String, lTest As LabTest)
 
         rst.MoveNext
     Wend
-    
+
     AddRecords rst, colDictRecords
 
     rst.Close
@@ -201,7 +217,7 @@ End Sub
 ' AddRecords
 Public Sub AddRecords(rst As DAO.Recordset, colDictRecords As VBA.Collection)
     Dim d As Variant
-    
+
     For Each d In colDictRecords
         Dim strPondName As String
         Dim strSampleDate As String
@@ -211,7 +227,7 @@ Public Sub AddRecords(rst As DAO.Recordset, colDictRecords As VBA.Collection)
 
         For Each k In d.Keys
             Dim strTargetFieldName As String
-            
+
             ' Populate the non-duplicate or non-triplicate columns.
             ' - Remove the any asterisk prefixes.
             ' Populate the '<parameter>notes' columns.
@@ -220,7 +236,7 @@ Public Sub AddRecords(rst As DAO.Recordset, colDictRecords As VBA.Collection)
                 strTargetFieldName = Right(k, Len(k) - 3)
                 rst.Fields(strTargetFieldName).Value = d.Item(k)
                 rst.Fields(strTargetFieldName & "notes").Value = d.Item(k)
-                
+
                 ' Assign '1' to the 'dup' column,
                 ' if it has not be assign '1' already.
                 If IsNull(rst.Fields(DUP).Value) Then
@@ -256,10 +272,10 @@ Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
     Dim tbl As DAO.TableDef
     Dim col As VBA.Collection
     Set col = New VBA.Collection
-    
+
     Set db = Access.CurrentDb
     Set rst = db.OpenRecordset(strTableName)
-    
+
     col.Add "ph"
     col.Add "alk"
     col.Add "cond"
@@ -269,6 +285,7 @@ Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
     col.Add "op"
     col.Add "si"
     col.Add "tdn"
+    col.Add "tdp"
     col.Add "utn"
     col.Add "utp"
     col.Add "cl"
@@ -277,12 +294,12 @@ Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
     col.Add "k"
     col.Add "ca"
     col.Add "mg"
-    
+
     While Not rst.EOF
         Dim fld As DAO.Field
         Dim strFieldName As String
         Dim varFieldValue As Variant
-        
+
         rst.Edit
         For Each fld In rst.Fields
             strFieldName = fld.Name
@@ -301,7 +318,7 @@ Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
         rst.Update
         rst.MoveNext
     Wend
-    
+
     rst.Close
     Set rst = Nothing
 End Sub
@@ -309,19 +326,19 @@ End Sub
 ' InCollection
 Public Function InCollection(strValue As String, col As VBA.Collection) As Boolean
     Dim var As Variant
-    
+
     On Error GoTo ErrorHandler
-    
+
     For Each var In col
         If var = strValue Then
             InCollection = True
             GoTo ExitFunction
         End If
     Next
-    
+
 ExitFunction:
     Exit Function
-    
+
 ErrorHandler:
     Debug.Print Err.Number
     Debug.Print Err.Description
@@ -332,11 +349,11 @@ Public Function DateTimeToDate(varDateTime As Variant) As Variant
     Dim intYear As Integer
     Dim intMonth As Integer
     Dim intDay   As Integer
-    
+
     intYear = Year(varDateTime)
     intMonth = Month(varDateTime)
     intDay = Day(varDateTime)
-    
+
     DateTimeToDate = CStr(intYear) & "-" & PrefixZero(intMonth) & "-" & PrefixZero(intDay)
 End Function
 
@@ -355,7 +372,7 @@ End Function
 Private Function PrefixZero(intValue As Integer) As String
     Dim strDigits As String
     strDigits = CStr(intValue)
-    
+
     If Len(strDigits) = 1 Then
         PrefixZero = "0" & strDigits
     Else
@@ -367,17 +384,17 @@ Public Function DateTimeToString(nf As NameFormat) As String
     Dim dt As Date
     Dim strDate As String
     Dim strTime As String
-    
+
     dt = Now()
-    
+
     strDate = CStr(Year(dt)) & "-" & PrefixZero(Month(dt)) & "-" & PrefixZero(Day(dt))
-    
+
     If nf = FILE_TYPE Then
         strTime = PrefixZero(Hour(dt)) & "." & PrefixZero(Minute(dt)) & "." & PrefixZero(Second(dt))
     Else: nf = ACCESS_TYPE
         strTime = PrefixZero(Hour(dt)) & ":" & PrefixZero(Minute(dt)) & ":" & PrefixZero(Second(dt))
     End If
-    
+
     DateTimeToString = strDate & "T" & strTime
 End Function
 
@@ -385,24 +402,24 @@ Public Function GetDatabaseFileName() As String
     Dim db As DAO.Database
     Dim fso As Scripting.FileSystemObject
     Dim strName As String
-    
+
     Set db = Access.CurrentDb
-    
+
     strName = db.Name
-    
+
     Set fso = New Scripting.FileSystemObject
-    
+
     GetDatabaseFileName = fso.GetFileName(strName)
 
     Set fso = Nothing
     Set db = Nothing
-    
+
 End Function
 
 Public Sub ListTables(cboTarget As Access.ComboBox)
     Dim db As DAO.Database
     Dim tbl As DAO.TableDef
-    
+
     Set db = Access.CurrentDb
 
     For Each tbl In db.TableDefs
@@ -415,7 +432,7 @@ End Sub
 Public Sub ListQueries(cboTarget As Access.ComboBox)
     Dim db As DAO.Database
     Dim qry As DAO.QueryDef
-    
+
     Set db = Access.CurrentDb
 
     For Each qry In db.QueryDefs
@@ -427,7 +444,7 @@ End Sub
 
 Public Sub EmptyComboBox(cbo As Access.ComboBox)
     Dim x As Long
-      
+
     For x = cbo.ListCount - 1 To 0 Step -1
         cbo.RemoveItem x
     Next
