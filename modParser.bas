@@ -33,7 +33,7 @@ End Function
 
 Public Sub StringToArray(strColumns As String)
     Dim varLabColumnName As Variant
-    
+
     Dim dict As Scripting.Dictionary
     Set dict = New Dictionary
 
@@ -41,22 +41,22 @@ Public Sub StringToArray(strColumns As String)
 
     ReDim varArray(UBound(varColumns))
     Debug.Print UBound(varArray)
- 
+
     Dim i As Integer
 
     For Each varLabColumnName In varColumns
         varLabColumnName = ReplaceNewline(varLabColumnName)
         varLabColumnName = ReplaceDoubleQuotes(varLabColumnName)
-        
+
 '        Debug.Print "varlabcolumnname: " & varLabColumnName
-    
+
         If InStr(1, varLabColumnName, "date") = 1 Then
             Dim strNPSColumnName As String
             ' Get previous nps name.
             ' This works, since lab dates are to the right of the lab measurments,
             ' so i will never be less than 0.
             strNPSColumnName = varArray(i - 1).NPSName
-            
+
             If InStr(1, strNPSColumnName, "dup") = 1 Then
                 strNPSColumnName = Right(strNPSColumnName, Len(strNPSColumnName) - 3) & "labdate2"
             ElseIf InStr(1, strNPSColumnName, "tri") = 1 Then
@@ -64,7 +64,7 @@ Public Sub StringToArray(strColumns As String)
             Else
                 strNPSColumnName = strNPSColumnName & "labdate"
             End If
-            
+
             varArray(i).LabName = varLabColumnName
             varArray(i).NPSName = strNPSColumnName
         Else
@@ -73,16 +73,16 @@ Public Sub StringToArray(strColumns As String)
         End If
         i = i + 1
     Next
-    
+
 End Sub
 
 ' WriteArrayToFile
 Public Sub WriteArrayToFile(strFilePath As String)
     Dim fso As Scripting.FileSystemObject
     Dim f As Scripting.TextStream
-    
+
     Set fso = New Scripting.FileSystemObject
-    
+
     Set f = fso.OpenTextFile(strFilePath, ForWriting, True)
     Dim i As Integer
 
@@ -96,7 +96,7 @@ Public Sub WriteArrayToFile(strFilePath As String)
     f.WriteLine strLabColumns
     f.WriteLine strNPSColumns
     f.Close
-    
+
 End Sub
 
 
@@ -106,7 +106,7 @@ Public Function ReplaceDoubleQuotes(var As Variant) As Variant
         If Asc(Right(var, 1)) = Asc(Chr(34)) Then
             var = Left(var, Len(var) - 1)
         End If
-    
+
         If Asc(Left(var, 1)) = Asc(Chr(34)) Then
             var = Right(var, Len(var) - 1)
         End If
@@ -136,14 +136,14 @@ Public Function LabNameToNPSName(varLabName As Variant) As String
     Dim db As DAO.Database
     Dim rst As DAO.Recordset
     Dim strSQL As String
-    
+
     strSQL = "SELECT nps_name " & _
              "FROM sys_column_xref " & _
              "WHERE Replace(lab_name,' ','') = '" & Replace(varLabName, " ", "") & "'" & _
              "  AND lab_name IS NOT NULL"
-        
+
     Set db = Access.CurrentDb
-    
+
     Set rst = db.OpenRecordset(strSQL)
 
     If Not rst.EOF Then
@@ -151,7 +151,7 @@ Public Function LabNameToNPSName(varLabName As Variant) As String
     Else
         LabNameToNPSName = ""
     End If
-    
+
     rst.Close
     Set rst = Nothing
     Set db = Nothing
@@ -161,15 +161,15 @@ End Function
 Public Function OpenFile(strFilePath As String) As Variant
     Dim fso As Scripting.FileSystemObject
     Set fso = New Scripting.FileSystemObject
-    
+
     Dim f As Scripting.TextStream
-    
+
     Set f = fso.OpenTextFile(strFilePath)
 
     Dim var As Variant
     var = f.ReadAll
     OpenFile = Trim(var)
-    
+
     f.Close
 
 End Function

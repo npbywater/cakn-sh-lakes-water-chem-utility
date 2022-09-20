@@ -22,7 +22,7 @@ Option Explicit
 Const cstrServerName As String = "inpyugamsvm01\nuna"
 Const cstrDatabaseName As String = "AK_ShallowLakes"
 Const cstrDestinationTableName As String = "dbo.tblWaterChemistry"
- 
+
 'Const strServerName As String = "inpyugamsvm01\nuna"
 'Const strDatabaseName As String = "ak_shallowlakes"
 
@@ -41,7 +41,7 @@ Private Sub cmdUploadSourceToDestination_Click()
     strDestTableName = Nz(Me.txtDestinationTableName)
     strServerName = Nz(Me.txtServerName)
     strDatabaseName = Nz(Me.txtDatabaseName)
-    
+
     If strServerName = "" Then
         MsgBox "A server name is required.", vbInformation, "Transform utility help"
         GoTo ExitSub
@@ -53,7 +53,7 @@ Private Sub cmdUploadSourceToDestination_Click()
         GoTo ExitSub
     End If
     DoCmd.Hourglass True
-    
+
     Dim intMsg As Integer
     intMsg = MsgBox("Attempt to upload table '" & Me.cboSourceTableName & "'" & vbCrLf & _
                     "to table '" & Me.txtDestinationTableName & "' in database" & vbCrLf & _
@@ -61,11 +61,11 @@ Private Sub cmdUploadSourceToDestination_Click()
                     "To continue, click 'Yes'. To exit, click 'No'." & vbCrLf & vbCrLf & _
                     "If the attempt to upload this table fails, you will get an" & vbCrLf & _
                     "error message, and the upload will be rolled back.", vbYesNo, "Transform utility help")
-    
+
     If intMsg = vbNo Then
         GoTo ExitSub
     End If
-    
+
     modSQL.InsertDataIntoDatabase strServerName, strDatabaseName, strSourceTableName, strDestTableName
 
 ExitSub:

@@ -14,7 +14,7 @@ Public gConnection As ADODB.Connection
 Public Function OpenServerConnection(strServer As String, strDatabase As String) As ADODB.Connection
     Dim conn As ADODB.Connection
     Set conn = New ADODB.Connection
-    
+
     ' Note: We need to use provider SQLNCLI11, instead of the .adp dedicated connection,
     '         which uses provider SQLOLEDB.
     '       The provider allows us to return a much larger output
@@ -48,12 +48,12 @@ End Function
 Public Function OpenOLEDBAccessDatabase() As ADODB.Connection
     Dim conn As ADODB.Connection
     Set conn = New ADODB.Connection
-    
+
     conn.ConnectionString = "Data Source=J:\Monitoring\Water_Quality_Macroinvert\Field_Data\2018\YSI_Profiles\SondeDeployments\sonde_deployment.accdb;Data Provider=Microsoft.ACE.OLEDB.16.0"
 
     conn.Open
-    
+
     Set OpenOLEDBAccessDatabase = conn
 End Function
-    
+
 

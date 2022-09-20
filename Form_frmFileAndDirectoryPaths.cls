@@ -41,10 +41,10 @@ Private Sub cmdMapLabColumnsToNPSColumns_Click()
     Dim strTargetFileName As String
     Dim fso As Scripting.FileSystemObject
     Set fso = New Scripting.FileSystemObject
-    
+
     strSourceFilePath = Nz(Me.SourceSubform.txtFilePath)
     strTargetDirPath = Nz(Me.TargetDirectorySubform.txtDirectoryPath)
-    
+
     If strSourceFilePath = "" Then
         MsgBox "Source file path required.", vbInformation, "Transform utility help"
         GoTo ExitSub
@@ -52,18 +52,18 @@ Private Sub cmdMapLabColumnsToNPSColumns_Click()
         MsgBox "Target directory path required.", vbInformation, "Transform utility help"
         GoTo ExitSub
     End If
-    
+
     modParser.StringToArray modParser.OpenFile(strSourceFilePath)
 
     strTargetFileName = "lab_to_nps_" & modUtility.DateTimeToString(FILE_TYPE) & ".txt"
     strTargetFilePath = fso.BuildPath(strTargetDirPath, strTargetFileName)
     Debug.Print strTargetFilePath
     modParser.WriteArrayToFile strTargetFilePath
-    
+
     Set fso = Nothing
 
     MsgBox "Finished!", vbInformation, "Transform utility help"
-    
+
 ExitSub:
     Exit Sub
 End Sub
@@ -73,21 +73,21 @@ Private Sub Form_Open(Cancel As Integer)
     Me.SourceSubform.SubFormName = "sfrmSource"
     Set Me.TargetDirectorySubform = Me.Controls("sfrmTargetDirectory").Form
     Me.TargetDirectorySubform.SubFormName = "sfrmTargetDirectory"
-    
+
     Dim lbl As Access.Label
-    
+
     Set lbl = Me.SourceSubform.lblFilePathType
     lbl.Caption = "Source:"
     Set lbl = Me.SourceSubform.lblFilePath
     lbl.Caption = "Text file path:"
-  
+
     Set lbl = Me.TargetDirectorySubform.lblDirectoryType
     lbl.Caption = "Target:"
     Set lbl = Me.TargetDirectorySubform.lblDirectoryPath
     lbl.Caption = "Directory path for output. " & _
     "Output file automatically named. " & _
     "For example: 'lab_to_nps_2020-06-29T19.47.19.txt'."
-    
+
     Set lbl = Nothing
 
 End Sub
