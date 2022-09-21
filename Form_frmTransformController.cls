@@ -41,6 +41,10 @@ Private Sub cboEventsTableName_GotFocus()
 End Sub
 
 Private Sub cboSourceSampleDateColumn_AfterUpdate()
+    SetControlState
+End Sub
+
+Private Sub SetControlState()
     If Nz(Me.cboSourceSampleDateColumn, "") <> "" Then
         Me.cboEventsTableName.Value = Null
         Me.cboEventsTableName.Enabled = False
@@ -52,6 +56,7 @@ Private Sub cboSourceSampleDateColumn_AfterUpdate()
         Me.frameSearchPrecedence.Enabled = True
     End If
 End Sub
+
 
 Private Sub cboSourceSampleDateColumn_GotFocus()
     Dim db As DAO.Database
@@ -86,6 +91,7 @@ Private Sub cmdClearFields_Click()
     Me.cboSourceSampleDateColumn.Value = Null
     Me.cboEventsTableName.Value = Null
     Me.txtTargetTableName.Value = Null
+    SetControlState
 End Sub
 
 Private Sub cmdRefreshDropDowns_Click()
@@ -148,7 +154,12 @@ Private Sub cmdTransform_Click()
         Debug.Print "Update sample dates."
         Me.txtProcessingLog = Me.txtProcessingLog & vbCrLf & "Update sample dates in intermediate table."
         DoEvents
-        modUtility.UpdateSampledate strIntermediateTableName, strEventsTableName, Me.frameSearchPrecedence, strSampleDateColumnName
+
+        If strSampleDateColumnName <> "" Then
+            modUtility.UpdateSampledateWithColName strIntermediateTableName, strSampleDateColumnName
+        Else
+            modUtility.UpdateSampledateWithEventTbl strIntermediateTableName, strEventsTableName, Me.frameSearchPrecedence
+        End If
 
         Debug.Print "Update sample numbers."
         Me.txtProcessingLog = Me.txtProcessingLog & vbCrLf & "Update sample numbers in intermediate table."
