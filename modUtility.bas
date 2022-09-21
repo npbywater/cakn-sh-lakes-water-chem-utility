@@ -95,7 +95,26 @@ Public Sub UpdateSampleNumber(strTableName As String)
 End Sub
 
 ' UpdateSampledate
-Public Sub UpdateSampledate(strIntermediateTableName As String, strEventsTableName As String, optgSearchParameter As Access.OptionGroup, Optional strSampleDateColumnName As String)
+Public Sub UpdateSampledateWithColName(strIntermediateTableName As String, strSampleDateColumnName As String)
+    Dim db As DAO.Database
+    Dim rstTarget As DAO.Recordset
+
+    Set db = Access.CurrentDb
+    Set rstTarget = db.OpenRecordset(strIntermediateTableName)
+
+    While Not rstTarget.EOF
+        If IsDate(rstTarget.Fields(strSampleDateColumnName).Value) Then
+            rstTarget.Edit
+            rstTarget.Fields("sample_date").Value = rstTarget.Fields(strSampleDateColumnName).Value
+            rstTarget.Update
+        End If
+        rstTarget.MoveNext
+    Wend
+
+End Sub
+
+' UpdateSampledate
+Public Sub UpdateSampledateWithEventTbl(strIntermediateTableName As String, strEventsTableName As String, optgSearchParameter As Access.OptionGroup)
     Dim db As DAO.Database
     Dim rstTarget As DAO.Recordset
     Dim rstEvents As DAO.Recordset
@@ -111,27 +130,18 @@ Public Sub UpdateSampledate(strIntermediateTableName As String, strEventsTableNa
     intSearchPrecedence = optgSearchParameter.Value
 
     While Not rstTarget.EOF
+        strSearch = "pond_name = " & "'" & rstTarget.Fields("pond_name").Value & "'"
 
-        If Nz(strSampleDateColumnName, "") <> "" Then
-            If IsDate(rstTarget.Fields(strSampleDateColumnName).Value) Then
-                rstTarget.Edit
-                rstTarget.Fields("sample_date").Value = rstTarget.Fields(strSampleDateColumnName).Value
-                rstTarget.Update
-            End If
-        Else
-            strSearch = "pond_name = " & "'" & rstTarget.Fields("pond_name").Value & "'"
+        If intSearchPrecedence = FIRST Then
+            rstEvents.FindFirst strSearch
+        ElseIf intSearchPrecedence = LAST Then
+            rstEvents.FindLast strSearch
+        End If
 
-            If intSearchPrecedence = FIRST Then
-                rstEvents.FindFirst strSearch
-            ElseIf intSearchPrecedence = LAST Then
-                rstEvents.FindLast strSearch
-            End If
-
-            If Not rstEvents.NoMatch Then
-                rstTarget.Edit
-                rstTarget.Fields("sample_date").Value = rstEvents.Fields("sample_date").Value
-                rstTarget.Update
-            End If
+        If Not rstEvents.NoMatch Then
+            rstTarget.Edit
+            rstTarget.Fields("sample_date").Value = rstEvents.Fields("sample_date").Value
+            rstTarget.Update
         End If
 
         rstTarget.MoveNext
