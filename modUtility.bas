@@ -285,7 +285,9 @@ Public Sub UpdateDupColumn(strTableName As String)
 
     While Not rst.EOF
         If IsNull(rst.Fields(DUP).Value) Then
+            rst.Edit
             rst.Fields(DUP).Value = 0
+            rst.Update
         End If
         rst.MoveNext
     Wend
