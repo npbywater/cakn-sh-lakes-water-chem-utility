@@ -275,6 +275,26 @@ Public Function RemoveAsterisk(varFieldValue As Variant) As Variant
     End If
 End Function
 
+Public Sub UpdateDupColumn(strTableName As String)
+    Dim db As DAO.Database
+    Dim rst As DAO.Recordset
+    Dim tbl As DAO.TableDef
+
+    Set db = Access.CurrentDb
+    Set rst = db.OpenRecordset(strTableName)
+
+    While Not rst.EOF
+        If IsNull(rst.Fields(DUP).Value) Then
+            rst.Fields(DUP).Value = 0
+        End If
+        rst.MoveNext
+    Wend
+
+    rst.Close
+    Set rst = Nothing
+    Set db = Nothing
+End Sub
+
 ' UpdateFields
 Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
     Dim db As DAO.Database

@@ -186,6 +186,11 @@ Private Sub cmdTransform_Click()
         DoEvents
         modUtility.UpdateFields strIntermediateTableName, modUtility.REMOVE_ASTERISK
 
+        Debug.Print "Non-duplicated measurement; set dup column = 0."
+        Me.txtProcessingLog = Me.txtProcessingLog & vbCrLf & "Non-duplicated measurement; set dup column = 0."
+        DoEvents
+        modUtility.UpdateDupColumn strIntermediateTableName
+
         Dim db As DAO.Database
         Set db = Access.CurrentDb
 
