@@ -72,26 +72,70 @@ End Sub
 
 ' UpdatePondname
 Public Sub UpdatePondname(strTableName As String)
-    Dim strSQL As String
+    Dim strSampleID As String
     Dim db As DAO.Database
-
-    strSQL = "UPDATE [" & strTableName & "] SET pond_name = left(trim(sample_id),8);"
+    Dim rst As DAO.Recordset
 
     Set db = Access.CurrentDb
+    Set rst = db.OpenRecordset(strTableName)
 
-    db.Execute strSQL, dbFailOnError
+    While Not rst.EOF
+        strSampleID = rst.Fields("sample_id").Value
+        If strSampleID Like "????-###?" Then ' Effectively removes any suffixed letters, such as 'C' in 'BELA-088C'.
+            rst.Edit
+            rst.Fields("pond_name").Value = UCase(Left(Trim(strSampleID), 8))
+            rst.Update
+        ElseIf strSampleID Like "????-###" Then
+            rst.Edit
+            rst.Fields("pond_name").Value = UCase(strSampleID)
+            rst.Update
+        Else
+            rst.Edit
+            rst.Fields("pond_name").Value = strSampleID
+            rst.Update
+        End If
+
+        rst.MoveNext
+    Wend
+
+    Set db = Nothing
+    rst.Close
+    Set rst = Nothing
+
 End Sub
 
 'UpdateSampleNumber
 Public Sub UpdateSampleNumber(strTableName As String)
+    Dim strSampleID As String
     Dim db As DAO.Database
-    Dim strSQL As String
-    strSQL = "UPDATE [" & strTableName & "] " & _
-             "SET sample_number = IIf(IsNumeric(Right([sample_id],1)), 'A', UCase(Right([sample_id],1)));"
+    Dim rst As DAO.Recordset
 
     Set db = Access.CurrentDb
+    Set rst = db.OpenRecordset(strTableName)
 
-    db.Execute strSQL, dbFailOnError
+    While Not rst.EOF
+        strSampleID = rst.Fields("sample_id").Value
+        If strSampleID Like "????-###?" Then ' Example: 'BELA-088C'
+            rst.Edit
+            rst.Fields("sample_number").Value = UCase(Right([strSampleID], 1))
+            rst.Update
+        ElseIf strSampleID Like "????-###" Then ' Example: 'BELA-088'. Assume 'A'.
+            rst.Edit
+            rst.Fields("sample_number").Value = "A"
+            rst.Update
+        Else ' Example: 'Long Lake'
+            rst.Edit
+            rst.Fields("sample_number").Value = "A"
+            rst.Update
+        End If
+
+        rst.MoveNext
+    Wend
+
+    Set db = Nothing
+    rst.Close
+    Set rst = Nothing
+
 End Sub
 
 ' UpdateSampledate
