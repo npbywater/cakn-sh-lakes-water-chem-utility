@@ -1,0 +1,10 @@
+﻿{
+  "Info": {
+    "Class": "clsDbProjProperty",
+    "Description": "Project Properties (Access)"
+  },
+  "Items": {
+    "VCS Build Path": "J:\\Monitoring\\Water_Quality_Macroinvert\\Laboratory_data\\WaterChem\\water_chem_import_utility_development\\src\\dev",
+    "VCS Source Path": "J:\\Monitoring\\Water_Quality_Macroinvert\\Laboratory_data\\WaterChem\\water_chem_import_utility_development\\src\\dev\\sh-lakes-water-chem-import-utility\\src"
+  }
+}

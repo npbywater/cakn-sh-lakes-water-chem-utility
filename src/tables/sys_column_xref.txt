@@ -1,0 +1,64 @@
+﻿column_xref_id	lab_name	nps_name
+1	SampleName	projcodenum
+2	Project Code	projcode
+3	Lab Number	lab_num
+4	Site ID	sample_id
+5	Remark	notes
+6	Delivery Date	deliv_date
+7	pH	ph
+9	Duplicate pH	dupph
+11	Alkalinity (mg CaCO3/L)	alk
+13	Duplicate Alkalinity (mg CaCO3/L)	dupalk
+15	Conductivity (uS/cm)	cond
+17	Duplicate Conductivity (uS/cm)	dupcond
+19	DOC (mg C/L)	doc
+21	Duplicate DOC (mg C/L)	dupdoc
+23	NH3-N (mg N/L)	nh3n
+25	Duplicate NH3-N (mg N/L)	dupnh3n
+27	NO3-N+NO2-N (mg N/L)	no3n
+29	Duplicate NO3-N+NO2-N (mg N/L)	dupno3n
+31	PO4-P (mg P/L)	op
+33	Duplicate PO4-P (mg P/L)	dupop
+35	Si (mg/L)	si
+37	Duplicate Si (mg/L)	dupsi
+39	TDN (mg N/L)	tdn
+41	Duplicate TDN (mg N/L)	duptdn
+43	Triplicate TDN (mg N/L)	tritdn
+45	UTN (mg N/L)	utn
+47	Duplicate UTN (mg N/L)	duputn
+49	Triplicate UTN (mg N/L)	triutn
+51	UTP (mg P/L)	utp
+53	Duplicate UTP (mg P/L)	duputp
+55	Cl (mg/L)	cl
+57	Duplicate Cl (mg/L)	dupcl
+59	SO4-S (mg S/L)	so4s
+61	Duplicate SO4-S (mg S/L)	dupso4s
+63	Na (mg/L)	na
+65	Duplicate Na (mg/L)	dupna
+67	K (mg/L)	k
+69	Duplicate K (mg/L)	dupk
+71	Ca (mg/L)	ca
+73	Duplicate Ca (mg/L)	dupca
+75	Mg (mg/L)	mg
+77	Duplicate Mg (mg/L)	dupmg
+79	Comment	Comments
+98	Triplicate pH	triph
+99	Triplicate Alkalinity (mg CaCO3/L)	trialk
+100	Triplicate Conductivity (uS/cm)	tricond
+101	Triplicate DOC (mg C/L)	tridoc
+102	Triplicate NH3-N (mg N/L)	trinh3n
+103	Triplicate NO3-N+NO2-N (mg N/L)	trino3n
+104	Triplicate PO4-P (mg P/L)	triop
+105	Triplicate Si (mg/L)	trisi
+108	Triplicate UTP (mg P/L)	triutp
+109	Triplicate Cl (mg/L)	tricl
+110	Triplicate SO4-S (mg S/L)	triso4s
+111	Triplicate Na (mg/L)	trina
+112	Triplicate K (mg/L)	trik
+113	Triplicate Ca (mg/L)	trica
+114	Triplicate Mg (mg/L)	trimg
+115	TDP (mg P/L)	tdp
+116	Duplicate TDP (mg P/L)	duptdp
+117	Triplicate TDP (mg P/L)	tritdp
+118	Fe (mg/L)	fe
+119	Duplicate Fe (mg/L)	dupfe

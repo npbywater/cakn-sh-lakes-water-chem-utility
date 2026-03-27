@@ -1,4 +1,4 @@
-Attribute VB_Name = "modFileUtility"
+﻿Attribute VB_Name = "modFileUtility"
 Option Compare Database
 Option Explicit
 
@@ -6,7 +6,7 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 Enum FileType
@@ -93,4 +93,3 @@ ErrorHandler:
     Resume ExitSub
 
 End Function
-

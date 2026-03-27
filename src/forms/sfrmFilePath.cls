@@ -1,9 +1,4 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Form_sfrmFilePath"
-Attribute VB_GlobalNameSpace = False
+﻿Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
@@ -12,7 +7,7 @@ Option Explicit
 ' ******************************
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 Private gSubFormName As String 'Set by the parent form on the Open event.

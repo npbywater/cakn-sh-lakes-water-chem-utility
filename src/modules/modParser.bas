@@ -1,4 +1,4 @@
-Attribute VB_Name = "modParser"
+﻿Attribute VB_Name = "modParser"
 Option Compare Database
 Option Explicit
 
@@ -6,7 +6,7 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 Public gNext As String
@@ -40,7 +40,6 @@ Public Sub StringToArray(strColumns As String)
     varColumns = Split(strColumns, vbTab)
 
     ReDim varArray(UBound(varColumns))
-    Debug.Print UBound(varArray)
 
     Dim i As Integer
 
@@ -173,5 +172,3 @@ Public Function OpenFile(strFilePath As String) As Variant
     f.Close
 
 End Function
-
-

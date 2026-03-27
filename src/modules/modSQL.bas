@@ -1,4 +1,4 @@
-Attribute VB_Name = "modSQL"
+﻿Attribute VB_Name = "modSQL"
 Option Compare Database
 Option Explicit
 
@@ -6,7 +6,7 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 ' CreateTable
@@ -97,7 +97,6 @@ Public Sub SourceTableToTargetTable(rstSourceTable As DAO.Recordset, rstTargetTa
             If HasField(rstTargetTable, fld.Name) Then
                 rstTargetTable.Fields(fld.Name).Value = fld.Value
                 i = i + 1
-                Debug.Print "count: " & i
             End If
         Next
         rstTargetTable.Update
@@ -291,11 +290,9 @@ ErrorHandler:
                        Err.Description
             MsgBox strError, vbInformation, "Tree core help"
         Case Else
-            Debug.Print Err.Number
             MsgBox "Error #: " & Err.Number & vbCrLf & _
                    "Description: " & Err.Description
             Resume ExitSub
     End Select
 
 End Sub
-

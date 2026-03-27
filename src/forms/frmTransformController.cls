@@ -1,9 +1,4 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Form_frmTransformController"
-Attribute VB_GlobalNameSpace = False
+﻿Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
@@ -14,7 +9,7 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 Dim gCounter As Long
@@ -306,4 +301,3 @@ Private Sub Form_Load()
     Me.txtSourceFileName = modUtility.GetDatabaseFileName
     PopulateListBoxes
 End Sub
-

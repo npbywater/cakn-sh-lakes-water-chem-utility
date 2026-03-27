@@ -1,4 +1,4 @@
-Attribute VB_Name = "modUtility"
+﻿Attribute VB_Name = "modUtility"
 Option Compare Database
 Option Explicit
 
@@ -6,7 +6,7 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
 Public Enum LabTest
@@ -64,6 +64,7 @@ Public Sub CreateAdditionalFields(strTableName As String)
             "so4snotes Text, " & _
             "clnotes Text, " & _
             "docnotes Text, " & _
+            "fenotes Text, " & _
             "dup Text;"
 
     db.Execute strSQL, dbFailOnError
@@ -370,6 +371,7 @@ Public Sub UpdateFields(strTableName As String, uAction As UpdateAction)
     col.Add "k"
     col.Add "ca"
     col.Add "mg"
+    col.Add "fe"
 
     While Not rst.EOF
         Dim fld As DAO.Field
@@ -419,30 +421,6 @@ ErrorHandler:
     Debug.Print Err.Number
     Debug.Print Err.Description
 
-End Function
-
-Public Function DateTimeToDate(varDateTime As Variant) As Variant
-    Dim intYear As Integer
-    Dim intMonth As Integer
-    Dim intDay   As Integer
-
-    intYear = Year(varDateTime)
-    intMonth = Month(varDateTime)
-    intDay = Day(varDateTime)
-
-    DateTimeToDate = CStr(intYear) & "-" & PrefixZero(intMonth) & "-" & PrefixZero(intDay)
-End Function
-
-Public Function DateTimeToTime(varDateTime As Variant) As String
-    Dim intHour As Integer
-    Dim intMinute As Integer
-    Dim intSecond  As Integer
-
-    intHour = Hour(varDateTime)
-    intMinute = Minute(varDateTime)
-    intSecond = Second(varDateTime)
-
-    DateTimeToTime = "1900-01-01 " & PrefixZero(intHour) & ":" & PrefixZero(intMinute) & ":" & PrefixZero(intSecond)
 End Function
 
 Private Function PrefixZero(intValue As Integer) As String

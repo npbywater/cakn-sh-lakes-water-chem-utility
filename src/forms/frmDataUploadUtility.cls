@@ -1,9 +1,4 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Form_frmDataUploadUtility"
-Attribute VB_GlobalNameSpace = False
+﻿Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
@@ -14,17 +9,12 @@ Option Explicit
 ' Created by: Nick Bywater
 ' Created for: National Park Service, CAKN
 ' Application created on: 2020-June
-' License: Public Domain
+' License: The Unlicense (Public Domain)
 ' ******************************
 
-'Const cstrServerName As String = "inpyuga41628\sqlexpress2014"
-'Const cstrDatabaseName As String = "AK_ShallowLakes_20200110"
 Const cstrServerName As String = "inpyugamsvm01\nuna"
 Const cstrDatabaseName As String = "AK_ShallowLakes"
 Const cstrDestinationTableName As String = "dbo.tblWaterChemistry"
-
-'Const strServerName As String = "inpyugamsvm01\nuna"
-'Const strDatabaseName As String = "ak_shallowlakes"
 
 Private Sub cboSourceTableName_GotFocus()
     modUtility.EmptyComboBox Me.cboSourceTableName
