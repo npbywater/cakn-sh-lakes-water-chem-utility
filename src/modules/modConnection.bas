@@ -19,10 +19,12 @@ Public Function OpenServerConnection(strServer As String, strDatabase As String)
     '         from a VARCHAR(MAX) stored procedure OUTPUT parameter.
     '       The provider SQLOLEDB appears to limit the size of the VARCHAR(MAX)
     '         output to 8000 bytes, or 4000 bytes for the NVARCHAR(MAX).
-    conn.ConnectionString = "Provider=MSOLEDBSQL;" & _
-                            "Data Source=" & strServer & ";" & _
-                            "Initial Catalog=" & strDatabase & ";" & _
-                            "Integrated Security=SSPI"
+    conn.ConnectionString = "Provider=MSOLEDBSQL19;" & _
+                            "Server=" & strServer & ";" & _
+                            "Database=" & strDatabase & ";" & _
+                            "Integrated Security=SSPI;" & _
+                            "DataTypeCompatibility=80;" & _
+                            "Use Encryption for Data=False;"
     conn.Open
     Set OpenServerConnection = conn
 
